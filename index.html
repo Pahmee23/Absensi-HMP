@@ -59,30 +59,38 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button id="btnCloudModal" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
+                <button id="btnAdminToggle" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    <span id="cloudBtnLabel">Google Sheets</span>
+                    <span id="adminBtnLabel">Mode Admin</span>
                 </button>
-                <button id="btnExportExcel" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Export Excel (.xlsx)
-                </button>
-                <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 active:scale-[0.98] text-sm font-medium transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    Export CSV
-                </button>
-                <button id="btnResetAll" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 active:scale-[0.98] text-sm font-medium transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    Reset Data
-                </button>
+                <div id="adminControls" class="hidden flex-wrap items-center gap-2">
+                    <button id="btnCloudModal" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                        </svg>
+                        <span id="cloudBtnLabel">Google Sheets</span>
+                    </button>
+                    <button id="btnExportExcel" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Export Excel (.xlsx)
+                    </button>
+                    <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 active:scale-[0.98] text-sm font-medium transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export CSV
+                    </button>
+                    <button id="btnResetAll" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 active:scale-[0.98] text-sm font-medium transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Reset Data
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -297,31 +305,31 @@
                                 <th class="px-4 py-3.5">Tanggal</th>
                                 <th class="px-4 py-3.5">Nama Karyawan</th>
                                 <th class="px-4 py-3.5 text-center">Masuk</th>
-                                <th class="px-4 py-3.5 text-center">Keluar</th>
-                                <th class="px-4 py-3.5">Durasi Kerja</th>
-                                <th class="px-4 py-3.5 text-center">Status</th>
-                                <th class="px-4 py-3.5">Overtime</th>
-                                <th class="px-4 py-3.5">Catatan</th>
-                                <th class="px-4 py-3.5 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
+    <!-- Modal Login Admin (PIN) -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-900">Akses Admin</h3>
+                <button id="adminCloseBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">
+                Masukkan PIN Admin untuk membuka fitur <strong>Download Rekapan (Excel/CSV)</strong>, <strong>Google Sheets</strong>, dan <strong>Reset Data</strong>.
+            </p>
+            <form id="adminLoginForm" class="space-y-3">
+                <input type="password" id="adminPinInput" required placeholder="Masukkan PIN Admin"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/30 focus:border-slate-700">
+                <p id="adminError" class="hidden text-xs text-rose-600 font-medium">PIN salah. Silakan coba lagi.</p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button id="adminCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold cursor-pointer">Masuk</button>
                 </div>
-
-                <!-- Empty State -->
-                <div id="emptyState" class="hidden py-12 px-4 text-center">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                    </div>
-                    <p class="text-sm font-semibold text-slate-700">Belum ada data absensi</p>
-                    <p class="text-xs text-slate-400 mt-1">Tambahkan data baru melalui formulir atau ubah filter pencarian.</p>
-                </div>
-            </section>
+            </form>
         </div>
-    </main>
+    </div>
 
     <!-- Modal Pengaturan Google Sheets -->
     <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
@@ -395,10 +403,12 @@
         // ============================================================
         const STORAGE_KEY = 'rekap_absensi_kerja_v1';
         const SHEET_URL_KEY = 'rekap_absensi_gsheet_url';
+        const ADMIN_PIN = '1234'; // <-- Ubah PIN Admin Anda di sini
         const FULL_TIME_DURATION = 8 * 60;   // 8 jam (480 menit)
         const PART_TIME_DURATION = 6 * 60;   // 6 jam (360 menit)
 
         let records = [];
+        let isAdmin = false;
         let pendingConfirmAction = null;
         let toastTimer = null;
 
@@ -456,491 +466,119 @@
         const btnPullCloud = document.getElementById('btnPullCloud');
         const btnPushCloud = document.getElementById('btnPushCloud');
 
-        /** Mengembalikan tanggal hari ini dalam format YYYY-MM-DD */
-        function getTodayISO() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
+        // Admin Mode Elements
+        const btnAdminToggle = document.getElementById('btnAdminToggle');
+        const adminBtnLabel = document.getElementById('adminBtnLabel');
+        const adminControls = document.getElementById('adminControls');
+        const adminModal = document.getElementById('adminModal');
+        const adminCloseBtn = document.getElementById('adminCloseBtn');
+        const adminCancelBtn = document.getElementById('adminCancelBtn');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const adminPinInput = document.getElementById('adminPinInput');
+        const adminError = document.getElementById('adminError');
 
-        /** Mengonversi string "HH:MM" menjadi total menit dari tengah malam */
-        function timeToMinutes(timeStr) {
-            if (!timeStr) return 0;
-            const [h, m] = timeStr.split(':').map(Number);
-            return (h * 60) + m;
-        }
-
-        /** Memformat menit menjadi "X jam Y menit" */
-        function formatDuration(totalMinutes) {
-            if (totalMinutes <= 0) return '0 jam 0 menit';
-            const hours = Math.floor(totalMinutes / 60);
-            const mins = totalMinutes % 60;
-            return `${hours} jam ${mins} menit`;
-        }
-
-        /** Memformat tanggal YYYY-MM-DD menjadi format Indonesia (mis: 25 Des 2026) */
-        function formatDateID(isoDate) {
-            if (!isoDate) return '-';
-            const [y, m, d] = isoDate.split('-').map(Number);
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-            return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
-        }
-
-        /** Memformat kunci bulan YYYY-MM menjadi nama sheet (mis: "Desember 2026") */
-        function formatMonthYearID(monthKey) {
-            if (!monthKey) return 'Lainnya';
-            const [y, m] = monthKey.split('-').map(Number);
-            const fullMonths = [
-                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-            ];
-            return `${fullMonths[m - 1]} ${y}`;
-        }
-
-        /** Mengisi dropdown filter bulan berdasarkan data yang tersedia */
-        function updateMonthFilterOptions() {
-            const currentVal = filterMonth.value;
-            const monthSet = new Set(records.map(r => (r.date || '').slice(0, 7)).filter(Boolean));
-            const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-
-            filterMonth.innerHTML = '<option value="ALL">Semua Bulan</option>' +
-                sortedMonths.map(mk => `<option value="${mk}">${formatMonthYearID(mk)}</option>`).join('');
-
-            if (currentVal && (currentVal === 'ALL' || monthSet.has(currentVal))) {
-                filterMonth.value = currentVal;
-            }
-        }
-
-        /** Mencegah XSS saat menampilkan teks input pengguna */
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        /**
-         * Menghitung durasi kerja, status (F / P / Kurang), dan overtime (O)
-         * Aturan (berdasarkan total durasi, jam masuk fleksibel):
-         * - Full Time (F): total durasi >= 8 jam (480 menit)
-         * - Part Time (P): total durasi 6 jam - < 8 jam (360 - 479 menit)
-         * - Overtime (O): total durasi > 8 jam (durasi lembur = total durasi - 8 jam)
-         */
-        function calculateAttendance(timeIn, timeOut) {
-            const inMin = timeToMinutes(timeIn);
-            const outMin = timeToMinutes(timeOut);
-
-            const isValid = outMin > inMin;
-            const totalMinutes = isValid ? (outMin - inMin) : 0;
-
-            let baseStatus = 'KURANG'; // 'F' | 'P' | 'KURANG'
-            if (isValid) {
-                if (totalMinutes >= FULL_TIME_DURATION) {
-                    baseStatus = 'F';
-                } else if (totalMinutes >= PART_TIME_DURATION && totalMinutes < FULL_TIME_DURATION) {
-                    baseStatus = 'P';
-                } else {
-                    baseStatus = 'KURANG';
-                }
-            }
-
-            const isOvertime = isValid && totalMinutes > FULL_TIME_DURATION;
-            const overtimeMinutes = isOvertime ? (totalMinutes - FULL_TIME_DURATION) : 0;
-
-            return {
-                isValid,
-                totalMinutes,
-                totalDurationText: formatDuration(totalMinutes),
-                baseStatus,
-                isOvertime,
-                overtimeMinutes,
-                overtimeDurationText: isOvertime ? formatDuration(overtimeMinutes) : '-'
-            };
-        }
-
-        /** Menghasilkan HTML badge untuk status */
-        function renderStatusBadges(calc) {
-            const badges = [];
-            if (calc.baseStatus === 'F') {
-                badges.push(`<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs" title="Full Time">F</span>`);
-            } else if (calc.baseStatus === 'P') {
-                badges.push(`<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs" title="Part Time">P</span>`);
+        function updateAdminUI() {
+            if (isAdmin) {
+                adminControls.classList.remove('hidden');
+                adminControls.classList.add('flex');
+                adminBtnLabel.textContent = 'Keluar Admin';
+                btnAdminToggle.classList.remove('bg-slate-800', 'hover:bg-slate-900');
+                btnAdminToggle.classList.add('bg-amber-600', 'hover:bg-amber-700');
             } else {
-                badges.push(`<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 font-semibold text-xs" title="Tidak memenuhi standar F atau P">Kurang</span>`);
+                adminControls.classList.add('hidden');
+                adminControls.classList.remove('flex');
+                adminBtnLabel.textContent = 'Mode Admin';
+                btnAdminToggle.classList.add('bg-slate-800', 'hover:bg-slate-900');
+                btnAdminToggle.classList.remove('bg-amber-600', 'hover:bg-amber-700');
             }
-
-            if (calc.isOvertime) {
-                badges.push(`<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-orange-100 text-orange-700 border border-orange-300 font-bold text-xs" title="Overtime">O</span>`);
-            }
-            return badges.join(' ');
         }
 
-        // ============================================================
-        // TOAST & MODAL KONFIRMASI
-        // ============================================================
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const toastIcon = document.getElementById('toastIcon');
-            const toastMessage = document.getElementById('toastMessage');
-            toastMessage.textContent = message;
-            if (type === 'error') {
-                toastIcon.className = 'text-rose-400';
-                toastIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+        function closeAdminModal() {
+            adminModal.classList.add('hidden');
+            adminModal.classList.remove('flex');
+            adminPinInput.value = '';
+            adminError.classList.add('hidden');
+        }
+
+        btnAdminToggle.addEventListener('click', () => {
+            if (isAdmin) {
+                isAdmin = false;
+                updateAdminUI();
+                showToast('Anda keluar dari Mode Admin.');
             } else {
-                toastIcon.className = 'text-emerald-400';
-                toastIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+                adminModal.classList.remove('hidden');
+                adminModal.classList.add('flex');
+                adminPinInput.focus();
             }
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 3000);
-        }
-
-        function openConfirmModal(title, message, onConfirm) {
-            modalTitle.textContent = title;
-            modalMessage.textContent = message;
-            pendingConfirmAction = onConfirm;
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            pendingConfirmAction = null;
-        }
-
-        modalCancelBtn.addEventListener('click', closeConfirmModal);
-        modalConfirmBtn.addEventListener('click', () => {
-            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
-            closeConfirmModal();
         });
-        confirmModal.addEventListener('click', (e) => {
-            if (e.target === confirmModal) closeConfirmModal();
+        adminCloseBtn.addEventListener('click', closeAdminModal);
+        adminCancelBtn.addEventListener('click', closeAdminModal);
+        adminModal.addEventListener('click', (e) => {
+            if (e.target === adminModal) closeAdminModal();
         });
-
-        // ============================================================
-        // PENYIMPANAN LOKAL (LOCALSTORAGE)
-        // ============================================================
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-            } catch (err) {
-                console.error('Gagal menyimpan data ke localStorage:', err);
-            }
-        }
-
-        function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        records = parsed;
-                        return;
-                    }
-                }
-            } catch (err) {
-                console.error('Gagal membaca data dari localStorage:', err);
-            }
-            // Data contoh awal
-            records = [
-                { id: 'abs-1', name: 'Budi Santoso', date: '2026-11-28', timeIn: '08:00', timeOut: '16:00', note: 'Shift normal' },
-                { id: 'abs-2', name: 'Siti Aminah', date: '2026-12-02', timeIn: '09:00', timeOut: '15:30', note: 'Part time' },
-                { id: 'abs-3', name: 'Andi Wijaya', date: '2026-12-05', timeIn: '10:00', timeOut: '19:30', note: 'Lembur deadline proyek' }
-            ];
-            saveData();
-        }
-
-        // ============================================================
-        // LIVE PREVIEW, RENDER STATISTIK & TABEL
-        // ============================================================
-        function updateLivePreview() {
-            const tIn = timeInInput.value;
-            const tOut = timeOutInput.value;
-            const calc = calculateAttendance(tIn, tOut);
-
-            if (!calc.isValid) {
-                previewDuration.textContent = 'Jam keluar harus > jam masuk';
-                previewDuration.className = 'font-semibold text-rose-600';
-                previewStatus.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-semibold">Tidak valid</span>`;
-                previewOvertime.textContent = '-';
-                return;
-            }
-
-            previewDuration.textContent = calc.totalDurationText;
-            previewDuration.className = 'font-semibold text-slate-800';
-            previewStatus.innerHTML = renderStatusBadges(calc);
-            previewOvertime.textContent = calc.isOvertime ? calc.overtimeDurationText : '-';
-        }
-
-        function updateSummaryCards() {
-            let fullCount = 0;
-            let partCount = 0;
-            let otCount = 0;
-            let totalOtMinutes = 0;
-
-            records.forEach(r => {
-                const calc = calculateAttendance(r.timeIn, r.timeOut);
-                if (calc.baseStatus === 'F') fullCount++;
-                else if (calc.baseStatus === 'P') partCount++;
-                if (calc.isOvertime) {
-                    otCount++;
-                    totalOtMinutes += calc.overtimeMinutes;
-                }
-            });
-
-            statTotal.textContent = records.length;
-            statFullTime.textContent = fullCount;
-            statPartTime.textContent = partCount;
-            statOvertimeCount.textContent = otCount;
-            statOvertimeDuration.textContent = `Total: ${formatDuration(totalOtMinutes)}`;
-        }
-
-        function getFilteredRecords() {
-            const q = searchInput.value.trim().toLowerCase();
-            const m = filterMonth.value;
-            const d = filterDate.value;
-            const s = filterStatus.value;
-
-            const isFiltered = Boolean(q || (m && m !== 'ALL') || d || (s && s !== 'ALL'));
-            activeFilterBar.classList.toggle('hidden', !isFiltered);
-
-            return records.filter(r => {
-                if (q && !(r.name || '').toLowerCase().includes(q) && !(r.note || '').toLowerCase().includes(q)) return false;
-                if (m && m !== 'ALL' && !(r.date || '').startsWith(m)) return false;
-                if (d && r.date !== d) return false;
-                if (s && s !== 'ALL') {
-                    const calc = calculateAttendance(r.timeIn, r.timeOut);
-                    if (s === 'O' && !calc.isOvertime) return false;
-                    if (s !== 'O' && calc.baseStatus !== s) return false;
-                }
-                return true;
-            }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.name || '').localeCompare(b.name || ''));
-        }
-
-        function renderTable() {
-            const filtered = getFilteredRecords();
-            resultCount.textContent = `Menampilkan ${filtered.length} data`;
-
-            if (filtered.length === 0) {
-                tableBody.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            tableBody.innerHTML = filtered.map(r => {
-                const calc = calculateAttendance(r.timeIn, r.timeOut);
-                return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${formatDateID(r.date)}</td>
-                        <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
-                        <td class="px-4 py-3 text-center text-slate-600 font-mono text-xs">${escapeHtml(r.timeIn)}</td>
-                        <td class="px-4 py-3 text-center text-slate-600 font-mono text-xs">${escapeHtml(r.timeOut)}</td>
-                        <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">${calc.totalDurationText}</td>
-                        <td class="px-4 py-3 text-center whitespace-nowrap">${renderStatusBadges(calc)}</td>
-                        <td class="px-4 py-3 font-semibold whitespace-nowrap ${calc.isOvertime ? 'text-orange-600' : 'text-slate-400'}">${calc.overtimeDurationText}</td>
-                        <td class="px-4 py-3 text-slate-500 text-xs max-w-[180px] truncate" title="${escapeHtml(r.note || '')}">${escapeHtml(r.note || '-')}</td>
-                        <td class="px-4 py-3 text-center whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" onclick="editRecord('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition cursor-pointer">Edit</button>
-                                <button type="button" onclick="deleteRecord('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer">Hapus</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderAll() {
-            updateMonthFilterOptions();
-            updateSummaryCards();
-            renderTable();
-            updateLivePreview();
-        }
-
-        function resetForm() {
-            editIdInput.value = '';
-            employeeNameInput.value = '';
-            dateInput.value = getTodayISO();
-            timeInInput.value = '08:00';
-            timeOutInput.value = '16:00';
-            noteInput.value = '';
-            formTitle.textContent = 'Tambah Data Absensi';
-            editModeBadge.classList.add('hidden');
-            btnSubmitText.textContent = 'Simpan Data';
-            btnCancelEdit.classList.add('hidden');
-            formError.classList.add('hidden');
-            updateLivePreview();
-        }
-
-        window.editRecord = function(id) {
-            const target = records.find(r => r.id === id);
-            if (!target) return;
-            editIdInput.value = target.id;
-            employeeNameInput.value = target.name || '';
-            dateInput.value = target.date || getTodayISO();
-            timeInInput.value = target.timeIn || '08:00';
-            timeOutInput.value = target.timeOut || '16:00';
-            noteInput.value = target.note || '';
-            formTitle.textContent = 'Edit Data Absensi';
-            editModeBadge.classList.remove('hidden');
-            btnSubmitText.textContent = 'Simpan Perubahan';
-            btnCancelEdit.classList.remove('hidden');
-            updateLivePreview();
-            employeeNameInput.focus();
-        };
-
-        window.deleteRecord = function(id) {
-            const target = records.find(r => r.id === id);
-            if (!target) return;
-            openConfirmModal(
-                'Hapus Data Absensi',
-                `Hapus catatan absensi untuk "${target.name}" pada ${formatDateID(target.date)}?`,
-                () => {
-                    records = records.filter(r => r.id !== id);
-                    saveData();
-                    renderAll();
-                    showToast('Data absensi berhasil dihapus.');
-                }
-            );
-        };
-
-        form.addEventListener('submit', (e) => {
+        adminLoginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const name = employeeNameInput.value.trim();
-            const date = dateInput.value;
-            const timeIn = timeInInput.value;
-            const timeOut = timeOutInput.value;
-            const note = noteInput.value.trim();
-
-            if (!name) {
-                formError.textContent = 'Nama karyawan wajib diisi.';
-                formError.classList.remove('hidden');
-                return;
-            }
-            const calc = calculateAttendance(timeIn, timeOut);
-            if (!calc.isValid) {
-                formError.textContent = 'Jam keluar harus lebih besar dari jam masuk.';
-                formError.classList.remove('hidden');
-                return;
-            }
-            formError.classList.add('hidden');
-
-            const editId = editIdInput.value;
-            if (editId) {
-                const idx = records.findIndex(r => r.id === editId);
-                if (idx !== -1) {
-                    records[idx] = { id: editId, name, date, timeIn, timeOut, note };
-                }
-                showToast('Perubahan data berhasil disimpan!');
+            if (adminPinInput.value === ADMIN_PIN) {
+                isAdmin = true;
+                updateAdminUI();
+                closeAdminModal();
+                showToast('Mode Admin aktif! Tombol download & kelola data dibuka.');
             } else {
-                records.push({ id: 'abs-' + Date.now(), name, date, timeIn, timeOut, note });
-                showToast('Data absensi baru berhasil ditambahkan!');
+                adminError.classList.remove('hidden');
+                adminPinInput.select();
             }
-
-            saveData();
-            resetForm();
-            renderAll();
-        });
-
-        btnCancelEdit.addEventListener('click', resetForm);
-
-        document.getElementById('btnResetAll').addEventListener('click', () => {
-            openConfirmModal(
-                'Reset Semua Data',
-                'Seluruh data absensi di perangkat ini akan dihapus permanen. Lanjutkan?',
-                () => {
-                    records = [];
-                    saveData();
-                    resetForm();
-                    renderAll();
-                    showToast('Semua data berhasil direset.');
-                }
-            );
-        });
-
-        document.getElementById('btnExportCsv').addEventListener('click', () => {
-            if (records.length === 0) {
-                showToast('Belum ada data untuk diekspor.', 'error');
-                return;
-            }
-            const header = ['Tanggal,Nama Karyawan,Jam Masuk,Jam Keluar,Durasi Kerja,Status,Overtime,Catatan'];
-            const rows = records.map(r => {
-                const calc = calculateAttendance(r.timeIn, r.timeOut);
-                const statusStr = calc.isOvertime ? `${calc.baseStatus} + O` : calc.baseStatus;
-                return `${r.date},"${(r.name || '').replace(/"/g, '""')}",${r.timeIn},${r.timeOut},"${calc.totalDurationText}",${statusStr},"${calc.overtimeDurationText}","${(r.note || '').replace(/"/g, '""')}"`;
-            });
-            const blob = new Blob([header.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'Rekap_Absensi.csv';
-            a.click();
-            showToast('File CSV berhasil diunduh!');
         });
 
         // ============================================================
-        // SINKRONISASI GOOGLE SHEETS (ONLINE / MULTI-DEVICE)
+        // SINKRONISASI GOOGLE SHEETS
         // ============================================================
-
         function getSheetUrl() {
             return (localStorage.getItem(SHEET_URL_KEY) || '').trim();
         }
 
         function updateCloudUI() {
             const url = getSheetUrl();
-            if (url) {
-                cloudBtnLabel.textContent = 'Sheets Terhubung';
-                cloudStatusText.textContent = 'Status: Terhubung. Klik "Tarik" atau "Simpan" untuk sinkronisasi.';
-                cloudStatusText.className = 'text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5';
-            } else {
-                cloudBtnLabel.textContent = 'Google Sheets';
-                cloudStatusText.textContent = 'Status: Belum terhubung ke Google Sheets (mode lokal).';
-                cloudStatusText.className = 'text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+            if (cloudBtnLabel) {
+                cloudBtnLabel.textContent = url ? 'Sheets Terhubung' : 'Google Sheets';
+            }
+            if (cloudStatusText) {
+                cloudStatusText.textContent = url
+                    ? 'Status: Terhubung. Gunakan tombol Tarik atau Simpan.'
+                    : 'Status: Belum terhubung ke Google Sheets (mode lokal).';
             }
         }
 
         async function pullFromSheets() {
-            const url = sheetUrlInput.value.trim() || getSheetUrl();
+            const url = (sheetUrlInput ? sheetUrlInput.value.trim() : '') || getSheetUrl();
             if (!url) {
-                showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'error');
+                if (typeof showToast === 'function') showToast('Masukkan URL Google Apps Script dulu.');
                 return;
             }
             localStorage.setItem(SHEET_URL_KEY, url);
-            cloudStatusText.textContent = 'Menarik data dari Google Sheets...';
             try {
                 const res = await fetch(url);
                 const data = await res.json();
                 if (data.status === 'ok' && Array.isArray(data.records)) {
                     records = data.records;
-                    saveData();
-                    renderAll();
+                    if (typeof saveData === 'function') saveData();
+                    if (typeof renderAll === 'function') renderAll();
                     updateCloudUI();
-                    showToast(`Berhasil menarik ${records.length} data dari Google Sheets!`);
+                    if (typeof showToast === 'function') showToast(`Berhasil menarik ${records.length} data dari Google Sheets!`);
                 } else {
-                    throw new Error(data.message || 'Format respons tidak valid');
+                    if (typeof showToast === 'function') showToast('Format respons Google Sheets tidak valid.');
                 }
             } catch (err) {
-                console.error('Gagal menarik dari Sheets:', err);
-                cloudStatusText.textContent = 'Gagal terhubung. Pastikan URL benar & akses diatur "Siapa saja".';
-                cloudStatusText.className = 'text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5';
-                showToast('Gagal menarik data dari Google Sheets.', 'error');
+                if (typeof showToast === 'function') showToast('Gagal menarik data dari Google Sheets.');
             }
         }
 
         async function pushToSheets(silent = false) {
-            const url = sheetUrlInput.value.trim() || getSheetUrl();
+            const url = (sheetUrlInput ? sheetUrlInput.value.trim() : '') || getSheetUrl();
             if (!url) {
-                if (!silent) showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'error');
+                if (!silent && typeof showToast === 'function') showToast('Masukkan URL Google Apps Script dulu.');
                 return;
             }
             localStorage.setItem(SHEET_URL_KEY, url);
-            if (!silent) cloudStatusText.textContent = 'Menyimpan data ke Google Sheets...';
             try {
                 await fetch(url, {
                     method: 'POST',
@@ -949,29 +587,27 @@
                     body: JSON.stringify({ records })
                 });
                 updateCloudUI();
-                if (!silent) showToast('Data berhasil dikirim ke Google Sheets!');
+                if (!silent && typeof showToast === 'function') showToast('Data berhasil dikirim ke Google Sheets!');
             } catch (err) {
-                console.error('Gagal kirim ke Sheets:', err);
-                if (!silent) showToast('Gagal mengirim data ke Google Sheets.', 'error');
+                if (!silent && typeof showToast === 'function') showToast('Gagal mengirim data ke Google Sheets.');
             }
         }
 
-        btnCloudModal.addEventListener('click', () => {
-            sheetUrlInput.value = getSheetUrl();
-            updateCloudUI();
-            cloudModal.classList.remove('hidden');
-            cloudModal.classList.add('flex');
-        });
-        cloudCloseBtn.addEventListener('click', () => {
-            cloudModal.classList.add('hidden');
-            cloudModal.classList.remove('flex');
-        });
-        cloudModal.addEventListener('click', (e) => {
-            if (e.target === cloudModal) {
+        if (btnCloudModal) {
+            btnCloudModal.addEventListener('click', () => {
+                sheetUrlInput.value = getSheetUrl();
+                updateCloudUI();
+                cloudModal.classList.remove('hidden');
+                cloudModal.classList.add('flex');
+            });
+        }
+        if (cloudCloseBtn) {
+            cloudCloseBtn.addEventListener('click', () => {
                 cloudModal.classList.add('hidden');
                 cloudModal.classList.remove('flex');
-            }
-        });
+            });
+        }
+
         btnPullCloud.addEventListener('click', pullFromSheets);
         btnPushCloud.addEventListener('click', () => pushToSheets(false));
 
@@ -1000,6 +636,7 @@
         loadData();
         renderAll();
         updateCloudUI();
+        updateAdminUI();
     </script>
 </body>
 </html>

@@ -421,6 +421,7 @@
         // ============================================================
         const STORAGE_KEY = 'rekap_absensi_kerja_v1';
         const SHEET_URL_KEY = 'rekap_absensi_gsheet_url';
+        const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbywH12efRzi1F9HRdPHVxQVdDnYhxF2axal1l-4oFqRxJxdtgQkYACFE0v0CqeRUEglJA/exec';
         const ADMIN_PIN = '1234'; // <-- Ubah PIN Admin Anda di sini
         const FULL_TIME_DURATION = 8 * 60;   // 8 jam (480 menit)
         const PART_TIME_DURATION = 6 * 60;   // 6 jam (360 menit)
@@ -551,7 +552,7 @@
         // SINKRONISASI GOOGLE SHEETS
         // ============================================================
         function getSheetUrl() {
-            return (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+            return (localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_URL).trim();
         }
 
         function updateCloudUI() {

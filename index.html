@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekap Absensi Kerja</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ExcelJS untuk Export Excel (.xlsx) lengkap dengan styling, AutoFilter & rumus -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 leading-tight">Rekap Absensi Kerja</h1>
+                    <p class="text-xs text-slate-500">Pemantauan otomatis Full Time (F), Part Time (P), & Overtime (O)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnCloudModal" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                    </svg>
+                    <span id="cloudBtnLabel">Google Sheets</span>
+                </button>
+                <button id="btnExportExcel" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Export Excel (.xlsx)
+                </button>
+                <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 active:scale-[0.98] text-sm font-medium transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Export CSV
+                </button>
+                <button id="btnResetAll" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 active:scale-[0.98] text-sm font-medium transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    Reset Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+        <!-- Keterangan Aturan Singkat -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm">
+            <span class="font-semibold text-slate-700">Keterangan Status:</span>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200">F</span>
+                <span class="text-slate-600">Full Time (Durasi &ge; 8 jam, jam masuk bebas)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300">P</span>
+                <span class="text-slate-600">Part Time (Durasi 6 - &lt; 8 jam)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-orange-100 text-orange-700 font-bold text-xs border border-orange-300">O</span>
+                <span class="text-slate-600">Overtime (Durasi &gt; 8 jam, lembur = kelebihan di atas 8 jam)</span>
+            </div>
+        </div>
+
+        <!-- Ringkasan Statistik (Summary Cards) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Absensi -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Data Absensi</p>
+                    <p id="statTotal" class="text-3xl font-bold text-slate-900 mt-1">0</p>
+                    <p class="text-xs text-slate-400 mt-1">Seluruh catatan tersimpan</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Total Full Time (F) -->
+            <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm flex items-center justify-between relative overflow-hidden">
+                <div class="absolute inset-y-0 left-0 w-1.5 bg-emerald-500"></div>
+                <div class="pl-2">
+                    <p class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Full Time (F)</p>
+                    <p id="statFullTime" class="text-3xl font-bold text-emerald-700 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Durasi &ge; 8 jam</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl border border-emerald-100">
+                    F
+                </div>
+            </div>
+
+            <!-- Total Part Time (P) -->
+            <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm flex items-center justify-between relative overflow-hidden">
+                <div class="absolute inset-y-0 left-0 w-1.5 bg-amber-400"></div>
+                <div class="pl-2">
+                    <p class="text-xs font-medium text-amber-700 uppercase tracking-wider">Part Time (P)</p>
+                    <p id="statPartTime" class="text-3xl font-bold text-amber-700 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Durasi 6 - &lt; 8 jam</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xl border border-amber-100">
+                    P
+                </div>
+            </div>
+
+            <!-- Total Overtime (O) -->
+            <div class="bg-white rounded-2xl p-5 border border-orange-200 shadow-sm flex items-center justify-between relative overflow-hidden">
+                <div class="absolute inset-y-0 left-0 w-1.5 bg-orange-500"></div>
+                <div class="pl-2">
+                    <p class="text-xs font-medium text-orange-700 uppercase tracking-wider">Overtime (O)</p>
+                    <p id="statOvertimeCount" class="text-3xl font-bold text-orange-600 mt-1">0</p>
+                    <p id="statOvertimeDuration" class="text-xs font-medium text-orange-700/80 mt-1">Total: 0 jam 0 menit</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-xl border border-orange-100">
+                    O
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid Form Input & Tabel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Form Input Absensi (Kiri / Atas di Mobile) -->
+            <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="formTitle" class="text-lg font-bold text-slate-900">Tambah Data Absensi</h2>
+                    <span id="editModeBadge" class="hidden px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">Mode Edit</span>
+                </div>
+
+                <form id="attendanceForm" class="space-y-4">
+                    <input type="hidden" id="editId" value="">
+
+                    <div>
+                        <label for="employeeName" class="block text-sm font-medium text-slate-700 mb-1.5">Nama Karyawan</label>
+                        <input type="text" id="employeeName" required placeholder="Contoh: Budi Santoso"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                    </div>
+
+                    <div>
+                        <label for="attendanceDate" class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal</label>
+                        <input type="date" id="attendanceDate" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="timeIn" class="block text-sm font-medium text-slate-700 mb-1.5">Jam Masuk</label>
+                            <input type="time" id="timeIn" required value="08:00"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                        </div>
+                        <div>
+                            <label for="timeOut" class="block text-sm font-medium text-slate-700 mb-1.5">Jam Keluar</label>
+                            <input type="time" id="timeOut" required value="16:00"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="attendanceNote" class="block text-sm font-medium text-slate-700 mb-1.5">Catatan <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" id="attendanceNote" placeholder="Contoh: Lembur deadline proyek"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+                    </div>
+
+                    <!-- Live Preview Perhitungan -->
+                    <div id="livePreview" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500 font-medium">Estimasi Durasi:</span>
+                            <span id="previewDuration" class="font-semibold text-slate-800">8 jam 0 menit</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500 font-medium">Estimasi Status:</span>
+                            <div id="previewStatus" class="flex items-center gap-1.5"></div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500 font-medium">Estimasi Overtime:</span>
+                            <span id="previewOvertime" class="font-semibold text-orange-600">-</span>
+                        </div>
+                    </div>
+
+                    <div id="formError" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium"></div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="submit" id="btnSubmit"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold transition shadow-sm cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span id="btnSubmitText">Simpan Data</span>
+                        </button>
+                        <button type="button" id="btnCancelEdit"
+                            class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Tabel Rekap Absensi (Kanan / Bawah di Mobile) -->
+            <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <!-- Filter & Search Toolbar -->
+                <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-slate-900">Daftar Rekap Absensi</h2>
+                        <span id="resultCount" class="text-xs font-medium text-slate-500">Menampilkan 0 data</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-4 relative">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="Cari nama karyawan..."
+                                class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </div>
+
+                        <div class="sm:col-span-3">
+                            <select id="filterMonth" title="Filter berdasarkan bulan"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="ALL">Semua Bulan</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-3">
+                            <input type="date" id="filterDate" title="Filter berdasarkan tanggal"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <select id="filterStatus"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="ALL">Status</option>
+                                <option value="F">Full Time (F)</option>
+                                <option value="P">Part Time (P)</option>
+                                <option value="O">Overtime (O)</option>
+                                <option value="KURANG">Kurang</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="activeFilterBar" class="hidden flex items-center justify-between pt-1">
+                        <span class="text-xs text-slate-500">Filter sedang aktif.</span>
+                        <button id="btnClearFilters" type="button" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 cursor-pointer">Hapus semua filter</button>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Wrapper -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[760px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="px-4 py-3.5">Tanggal</th>
+                                <th class="px-4 py-3.5">Nama Karyawan</th>
+                                <th class="px-4 py-3.5 text-center">Masuk</th>
+                                <th class="px-4 py-3.5 text-center">Keluar</th>
+                                <th class="px-4 py-3.5">Durasi Kerja</th>
+                                <th class="px-4 py-3.5 text-center">Status</th>
+                                <th class="px-4 py-3.5">Overtime</th>
+                                <th class="px-4 py-3.5">Catatan</th>
+                                <th class="px-4 py-3.5 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden py-12 px-4 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700">Belum ada data absensi</p>
+                    <p class="text-xs text-slate-400 mt-1">Tambahkan data baru melalui formulir atau ubah filter pencarian.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Pengaturan Google Sheets -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-900">Hubungkan Google Sheets</h3>
+                <button id="cloudCloseBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                Tempel URL Web App dari <strong>Google Apps Script</strong> Anda di bawah ini agar data dapat diakses & disinkronkan dari HP maupun laptop lain secara online.
+            </p>
+            <div class="space-y-3">
+                <div>
+                    <label for="sheetUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+                    <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                </div>
+                <div id="cloudStatusText" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    Status: Belum terhubung ke Google Sheets (mode lokal).
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="btnPullCloud" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                        Tarik dari Sheets
+                    </button>
+                    <button id="btnPushCloud" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer">
+                        Simpan ke Sheets
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Custom (Pengganti confirm()) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi Hapus</h3>
+            <p id="modalMessage" class="text-sm text-slate-600 mt-2">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex items-center justify-end gap-2 mt-6">
+                <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer">
+                    Batal
+                </button>
+                <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-fade-in">
+        <span id="toastIcon" class="text-emerald-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </span>
+        <span id="toastMessage">Berhasil!</span>
+    </div>
+
+    <script>
+        // ============================================================
+        // KONSTANTA & STATE APLIKASI
+        // ============================================================
+        const STORAGE_KEY = 'rekap_absensi_kerja_v1';
+        const SHEET_URL_KEY = 'rekap_absensi_gsheet_url';
+        const FULL_TIME_DURATION = 8 * 60;   // 8 jam (480 menit)
+        const PART_TIME_DURATION = 6 * 60;   // 6 jam (360 menit)
+
+        let records = [];
+        let pendingConfirmAction = null;
+        let toastTimer = null;
+
+        // Referensi Elemen DOM
+        const form = document.getElementById('attendanceForm');
+        const editIdInput = document.getElementById('editId');
+        const employeeNameInput = document.getElementById('employeeName');
+        const dateInput = document.getElementById('attendanceDate');
+        const timeInInput = document.getElementById('timeIn');
+        const timeOutInput = document.getElementById('timeOut');
+        const noteInput = document.getElementById('attendanceNote');
+        const formTitle = document.getElementById('formTitle');
+        const editModeBadge = document.getElementById('editModeBadge');
+        const btnSubmitText = document.getElementById('btnSubmitText');
+        const btnCancelEdit = document.getElementById('btnCancelEdit');
+        const formError = document.getElementById('formError');
+
+        // Preview Elements
+        const previewDuration = document.getElementById('previewDuration');
+        const previewStatus = document.getElementById('previewStatus');
+        const previewOvertime = document.getElementById('previewOvertime');
+
+        // Filter Elements
+        const searchInput = document.getElementById('searchInput');
+        const filterMonth = document.getElementById('filterMonth');
+        const filterDate = document.getElementById('filterDate');
+        const filterStatus = document.getElementById('filterStatus');
+        const activeFilterBar = document.getElementById('activeFilterBar');
+        const btnClearFilters = document.getElementById('btnClearFilters');
+
+        // Table & Summary Elements
+        const tableBody = document.getElementById('attendanceTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const resultCount = document.getElementById('resultCount');
+        const statTotal = document.getElementById('statTotal');
+        const statFullTime = document.getElementById('statFullTime');
+        const statPartTime = document.getElementById('statPartTime');
+        const statOvertimeCount = document.getElementById('statOvertimeCount');
+        const statOvertimeDuration = document.getElementById('statOvertimeDuration');
+
+        // Modal Elements
+        const confirmModal = document.getElementById('confirmModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+        // Google Sheets Modal Elements
+        const cloudModal = document.getElementById('cloudModal');
+        const btnCloudModal = document.getElementById('btnCloudModal');
+        const cloudBtnLabel = document.getElementById('cloudBtnLabel');
+        const cloudCloseBtn = document.getElementById('cloudCloseBtn');
+        const sheetUrlInput = document.getElementById('sheetUrlInput');
+        const cloudStatusText = document.getElementById('cloudStatusText');
+        const btnPullCloud = document.getElementById('btnPullCloud');
+        const btnPushCloud = document.getElementById('btnPushCloud');
+
+        /** Mengembalikan tanggal hari ini dalam format YYYY-MM-DD */
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        /** Mengonversi string "HH:MM" menjadi total menit dari tengah malam */
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const [h, m] = timeStr.split(':').map(Number);
+            return (h * 60) + m;
+        }
+
+        /** Memformat menit menjadi "X jam Y menit" */
+        function formatDuration(totalMinutes) {
+            if (totalMinutes <= 0) return '0 jam 0 menit';
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            return `${hours} jam ${mins} menit`;
+        }
+
+        /** Memformat tanggal YYYY-MM-DD menjadi format Indonesia (mis: 25 Des 2026) */
+        function formatDateID(isoDate) {
+            if (!isoDate) return '-';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
+        }
+
+        /** Memformat kunci bulan YYYY-MM menjadi nama sheet (mis: "Desember 2026") */
+        function formatMonthYearID(monthKey) {
+            if (!monthKey) return 'Lainnya';
+            const [y, m] = monthKey.split('-').map(Number);
+            const fullMonths = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            return `${fullMonths[m - 1]} ${y}`;
+        }
+
+        /** Mengisi dropdown filter bulan berdasarkan data yang tersedia */
+        function updateMonthFilterOptions() {
+            const currentVal = filterMonth.value;
+            const monthSet = new Set(records.map(r => (r.date || '').slice(0, 7)).filter(Boolean));
+            const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+
+            filterMonth.innerHTML = '<option value="ALL">Semua Bulan</option>' +
+                sortedMonths.map(mk => `<option value="${mk}">${formatMonthYearID(mk)}</option>`).join('');
+
+            if (currentVal && (currentVal === 'ALL' || monthSet.has(currentVal))) {
+                filterMonth.value = currentVal;
+            }
+        }
+
+        /** Mencegah XSS saat menampilkan teks input pengguna */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Menghitung durasi kerja, status (F / P / Kurang), dan overtime (O)
+         * Aturan (berdasarkan total durasi, jam masuk fleksibel):
+         * - Full Time (F): total durasi >= 8 jam (480 menit)
+         * - Part Time (P): total durasi 6 jam - < 8 jam (360 - 479 menit)
+         * - Overtime (O): total durasi > 8 jam (durasi lembur = total durasi - 8 jam)
+         */
+        function calculateAttendance(timeIn, timeOut) {
+            const inMin = timeToMinutes(timeIn);
+            const outMin = timeToMinutes(timeOut);
+
+            const isValid = outMin > inMin;
+            const totalMinutes = isValid ? (outMin - inMin) : 0;
+
+            let baseStatus = 'KURANG'; // 'F' | 'P' | 'KURANG'
+            if (isValid) {
+                if (totalMinutes >= FULL_TIME_DURATION) {
+                    baseStatus = 'F';
+                } else if (totalMinutes >= PART_TIME_DURATION && totalMinutes < FULL_TIME_DURATION) {
+                    baseStatus = 'P';
+                } else {
+                    baseStatus = 'KURANG';
+                }
+            }
+
+            const isOvertime = isValid && totalMinutes > FULL_TIME_DURATION;
+            const overtimeMinutes = isOvertime ? (totalMinutes - FULL_TIME_DURATION) : 0;
+
+            return {
+                isValid,
+                totalMinutes,
+                totalDurationText: formatDuration(totalMinutes),
+                baseStatus,
+                isOvertime,
+                overtimeMinutes,
+                overtimeDurationText: isOvertime ? formatDuration(overtimeMinutes) : '-'
+            };
+        }
+
+        /** Menghasilkan HTML badge untuk status */
+        function renderStatusBadges(calc) {
+            const badges = [];
+            if (calc.baseStatus === 'F') {
+                badges.push(`<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs" title="Full Time">F</span>`);
+            } else if (calc.baseStatus === 'P') {
+                badges.push(`<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs" title="Part Time">P</span>`);
+            } else {
+                badges.push(`<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 font-semibold text-xs" title="Tidak memenuhi standar F atau P">Kurang</span>`);
+            }
+
+            if (calc.isOvertime) {
+                badges.push(`<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-orange-100 text-orange-700 border border-orange-300 font-bold text-xs" title="Overtime">O</span>`);
+            }
+            return badges.join(' ');
+        }
+
+        // ============================================================
+        // TOAST & MODAL KONFIRMASI
+        // ============================================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            if (type === 'error') {
+                toastIcon.className = 'text-rose-400';
+                toastIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+            } else {
+                toastIcon.className = 'text-emerald-400';
+                toastIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+            }
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            pendingConfirmAction = onConfirm;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        modalCancelBtn.addEventListener('click', closeConfirmModal);
+        modalConfirmBtn.addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+            closeConfirmModal();
+        });
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) closeConfirmModal();
+        });
+
+        // ============================================================
+        // PENYIMPANAN LOKAL (LOCALSTORAGE)
+        // ============================================================
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (err) {
+                console.error('Gagal menyimpan data ke localStorage:', err);
+            }
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        records = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Gagal membaca data dari localStorage:', err);
+            }
+            // Data contoh awal
+            records = [
+                { id: 'abs-1', name: 'Budi Santoso', date: '2026-11-28', timeIn: '08:00', timeOut: '16:00', note: 'Shift normal' },
+                { id: 'abs-2', name: 'Siti Aminah', date: '2026-12-02', timeIn: '09:00', timeOut: '15:30', note: 'Part time' },
+                { id: 'abs-3', name: 'Andi Wijaya', date: '2026-12-05', timeIn: '10:00', timeOut: '19:30', note: 'Lembur deadline proyek' }
+            ];
+            saveData();
+        }
+
+        // ============================================================
+        // LIVE PREVIEW, RENDER STATISTIK & TABEL
+        // ============================================================
+        function updateLivePreview() {
+            const tIn = timeInInput.value;
+            const tOut = timeOutInput.value;
+            const calc = calculateAttendance(tIn, tOut);
+
+            if (!calc.isValid) {
+                previewDuration.textContent = 'Jam keluar harus > jam masuk';
+                previewDuration.className = 'font-semibold text-rose-600';
+                previewStatus.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-semibold">Tidak valid</span>`;
+                previewOvertime.textContent = '-';
+                return;
+            }
+
+            previewDuration.textContent = calc.totalDurationText;
+            previewDuration.className = 'font-semibold text-slate-800';
+            previewStatus.innerHTML = renderStatusBadges(calc);
+            previewOvertime.textContent = calc.isOvertime ? calc.overtimeDurationText : '-';
+        }
+
+        function updateSummaryCards() {
+            let fullCount = 0;
+            let partCount = 0;
+            let otCount = 0;
+            let totalOtMinutes = 0;
+
+            records.forEach(r => {
+                const calc = calculateAttendance(r.timeIn, r.timeOut);
+                if (calc.baseStatus === 'F') fullCount++;
+                else if (calc.baseStatus === 'P') partCount++;
+                if (calc.isOvertime) {
+                    otCount++;
+                    totalOtMinutes += calc.overtimeMinutes;
+                }
+            });
+
+            statTotal.textContent = records.length;
+            statFullTime.textContent = fullCount;
+            statPartTime.textContent = partCount;
+            statOvertimeCount.textContent = otCount;
+            statOvertimeDuration.textContent = `Total: ${formatDuration(totalOtMinutes)}`;
+        }
+
+        function getFilteredRecords() {
+            const q = searchInput.value.trim().toLowerCase();
+            const m = filterMonth.value;
+            const d = filterDate.value;
+            const s = filterStatus.value;
+
+            const isFiltered = Boolean(q || (m && m !== 'ALL') || d || (s && s !== 'ALL'));
+            activeFilterBar.classList.toggle('hidden', !isFiltered);
+
+            return records.filter(r => {
+                if (q && !(r.name || '').toLowerCase().includes(q) && !(r.note || '').toLowerCase().includes(q)) return false;
+                if (m && m !== 'ALL' && !(r.date || '').startsWith(m)) return false;
+                if (d && r.date !== d) return false;
+                if (s && s !== 'ALL') {
+                    const calc = calculateAttendance(r.timeIn, r.timeOut);
+                    if (s === 'O' && !calc.isOvertime) return false;
+                    if (s !== 'O' && calc.baseStatus !== s) return false;
+                }
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.name || '').localeCompare(b.name || ''));
+        }
+
+        function renderTable() {
+            const filtered = getFilteredRecords();
+            resultCount.textContent = `Menampilkan ${filtered.length} data`;
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableBody.innerHTML = filtered.map(r => {
+                const calc = calculateAttendance(r.timeIn, r.timeOut);
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${formatDateID(r.date)}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+                        <td class="px-4 py-3 text-center text-slate-600 font-mono text-xs">${escapeHtml(r.timeIn)}</td>
+                        <td class="px-4 py-3 text-center text-slate-600 font-mono text-xs">${escapeHtml(r.timeOut)}</td>
+                        <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">${calc.totalDurationText}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">${renderStatusBadges(calc)}</td>
+                        <td class="px-4 py-3 font-semibold whitespace-nowrap ${calc.isOvertime ? 'text-orange-600' : 'text-slate-400'}">${calc.overtimeDurationText}</td>
+                        <td class="px-4 py-3 text-slate-500 text-xs max-w-[180px] truncate" title="${escapeHtml(r.note || '')}">${escapeHtml(r.note || '-')}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="editRecord('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition cursor-pointer">Edit</button>
+                                <button type="button" onclick="deleteRecord('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer">Hapus</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            updateMonthFilterOptions();
+            updateSummaryCards();
+            renderTable();
+            updateLivePreview();
+        }
+
+        function resetForm() {
+            editIdInput.value = '';
+            employeeNameInput.value = '';
+            dateInput.value = getTodayISO();
+            timeInInput.value = '08:00';
+            timeOutInput.value = '16:00';
+            noteInput.value = '';
+            formTitle.textContent = 'Tambah Data Absensi';
+            editModeBadge.classList.add('hidden');
+            btnSubmitText.textContent = 'Simpan Data';
+            btnCancelEdit.classList.add('hidden');
+            formError.classList.add('hidden');
+            updateLivePreview();
+        }
+
+        window.editRecord = function(id) {
+            const target = records.find(r => r.id === id);
+            if (!target) return;
+            editIdInput.value = target.id;
+            employeeNameInput.value = target.name || '';
+            dateInput.value = target.date || getTodayISO();
+            timeInInput.value = target.timeIn || '08:00';
+            timeOutInput.value = target.timeOut || '16:00';
+            noteInput.value = target.note || '';
+            formTitle.textContent = 'Edit Data Absensi';
+            editModeBadge.classList.remove('hidden');
+            btnSubmitText.textContent = 'Simpan Perubahan';
+            btnCancelEdit.classList.remove('hidden');
+            updateLivePreview();
+            employeeNameInput.focus();
+        };
+
+        window.deleteRecord = function(id) {
+            const target = records.find(r => r.id === id);
+            if (!target) return;
+            openConfirmModal(
+                'Hapus Data Absensi',
+                `Hapus catatan absensi untuk "${target.name}" pada ${formatDateID(target.date)}?`,
+                () => {
+                    records = records.filter(r => r.id !== id);
+                    saveData();
+                    renderAll();
+                    showToast('Data absensi berhasil dihapus.');
+                }
+            );
+        };
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = employeeNameInput.value.trim();
+            const date = dateInput.value;
+            const timeIn = timeInInput.value;
+            const timeOut = timeOutInput.value;
+            const note = noteInput.value.trim();
+
+            if (!name) {
+                formError.textContent = 'Nama karyawan wajib diisi.';
+                formError.classList.remove('hidden');
+                return;
+            }
+            const calc = calculateAttendance(timeIn, timeOut);
+            if (!calc.isValid) {
+                formError.textContent = 'Jam keluar harus lebih besar dari jam masuk.';
+                formError.classList.remove('hidden');
+                return;
+            }
+            formError.classList.add('hidden');
+
+            const editId = editIdInput.value;
+            if (editId) {
+                const idx = records.findIndex(r => r.id === editId);
+                if (idx !== -1) {
+                    records[idx] = { id: editId, name, date, timeIn, timeOut, note };
+                }
+                showToast('Perubahan data berhasil disimpan!');
+            } else {
+                records.push({ id: 'abs-' + Date.now(), name, date, timeIn, timeOut, note });
+                showToast('Data absensi baru berhasil ditambahkan!');
+            }
+
+            saveData();
+            resetForm();
+            renderAll();
+        });
+
+        btnCancelEdit.addEventListener('click', resetForm);
+
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+            openConfirmModal(
+                'Reset Semua Data',
+                'Seluruh data absensi di perangkat ini akan dihapus permanen. Lanjutkan?',
+                () => {
+                    records = [];
+                    saveData();
+                    resetForm();
+                    renderAll();
+                    showToast('Semua data berhasil direset.');
+                }
+            );
+        });
+
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+            if (records.length === 0) {
+                showToast('Belum ada data untuk diekspor.', 'error');
+                return;
+            }
+            const header = ['Tanggal,Nama Karyawan,Jam Masuk,Jam Keluar,Durasi Kerja,Status,Overtime,Catatan'];
+            const rows = records.map(r => {
+                const calc = calculateAttendance(r.timeIn, r.timeOut);
+                const statusStr = calc.isOvertime ? `${calc.baseStatus} + O` : calc.baseStatus;
+                return `${r.date},"${(r.name || '').replace(/"/g, '""')}",${r.timeIn},${r.timeOut},"${calc.totalDurationText}",${statusStr},"${calc.overtimeDurationText}","${(r.note || '').replace(/"/g, '""')}"`;
+            });
+            const blob = new Blob([header.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Rekap_Absensi.csv';
+            a.click();
+            showToast('File CSV berhasil diunduh!');
+        });
+
+        // ============================================================
+        // SINKRONISASI GOOGLE SHEETS (ONLINE / MULTI-DEVICE)
+        // ============================================================
+
+        function getSheetUrl() {
+            return (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+        }
+
+        function updateCloudUI() {
+            const url = getSheetUrl();
+            if (url) {
+                cloudBtnLabel.textContent = 'Sheets Terhubung';
+                cloudStatusText.textContent = 'Status: Terhubung. Klik "Tarik" atau "Simpan" untuk sinkronisasi.';
+                cloudStatusText.className = 'text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5';
+            } else {
+                cloudBtnLabel.textContent = 'Google Sheets';
+                cloudStatusText.textContent = 'Status: Belum terhubung ke Google Sheets (mode lokal).';
+                cloudStatusText.className = 'text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+            }
+        }
+
+        async function pullFromSheets() {
+            const url = sheetUrlInput.value.trim() || getSheetUrl();
+            if (!url) {
+                showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'error');
+                return;
+            }
+            localStorage.setItem(SHEET_URL_KEY, url);
+            cloudStatusText.textContent = 'Menarik data dari Google Sheets...';
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.status === 'ok' && Array.isArray(data.records)) {
+                    records = data.records;
+                    saveData();
+                    renderAll();
+                    updateCloudUI();
+                    showToast(`Berhasil menarik ${records.length} data dari Google Sheets!`);
+                } else {
+                    throw new Error(data.message || 'Format respons tidak valid');
+                }
+            } catch (err) {
+                console.error('Gagal menarik dari Sheets:', err);
+                cloudStatusText.textContent = 'Gagal terhubung. Pastikan URL benar & akses diatur "Siapa saja".';
+                cloudStatusText.className = 'text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5';
+                showToast('Gagal menarik data dari Google Sheets.', 'error');
+            }
+        }
+
+        async function pushToSheets(silent = false) {
+            const url = sheetUrlInput.value.trim() || getSheetUrl();
+            if (!url) {
+                if (!silent) showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'error');
+                return;
+            }
+            localStorage.setItem(SHEET_URL_KEY, url);
+            if (!silent) cloudStatusText.textContent = 'Menyimpan data ke Google Sheets...';
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ records })
+                });
+                updateCloudUI();
+                if (!silent) showToast('Data berhasil dikirim ke Google Sheets!');
+            } catch (err) {
+                console.error('Gagal kirim ke Sheets:', err);
+                if (!silent) showToast('Gagal mengirim data ke Google Sheets.', 'error');
+            }
+        }
+
+        btnCloudModal.addEventListener('click', () => {
+            sheetUrlInput.value = getSheetUrl();
+            updateCloudUI();
+            cloudModal.classList.remove('hidden');
+            cloudModal.classList.add('flex');
+        });
+        cloudCloseBtn.addEventListener('click', () => {
+            cloudModal.classList.add('hidden');
+            cloudModal.classList.remove('flex');
+        });
+        cloudModal.addEventListener('click', (e) => {
+            if (e.target === cloudModal) {
+                cloudModal.classList.add('hidden');
+                cloudModal.classList.remove('flex');
+            }
+        });
+        btnPullCloud.addEventListener('click', pullFromSheets);
+        btnPushCloud.addEventListener('click', () => pushToSheets(false));
+
+        // ============================================================
+        // EVENT LISTENER & INISIALISASI
+        // ============================================================
+        [timeInInput, timeOutInput].forEach(el => {
+            el.addEventListener('input', updateLivePreview);
+            el.addEventListener('change', updateLivePreview);
+        });
+        [searchInput, filterMonth, filterDate, filterStatus].forEach(el => {
+            el.addEventListener('input', renderTable);
+            el.addEventListener('change', renderTable);
+        });
+
+        btnClearFilters.addEventListener('click', () => {
+            searchInput.value = '';
+            filterMonth.value = 'ALL';
+            filterDate.value = '';
+            filterStatus.value = 'ALL';
+            renderTable();
+        });
+
+        // Inisialisasi awal saat halaman dimuat
+        dateInput.value = getTodayISO();
+        loadData();
+        renderAll();
+        updateCloudUI();
+    </script>
+</body>
+</html>

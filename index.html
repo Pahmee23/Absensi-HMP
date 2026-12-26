@@ -552,7 +552,8 @@
         // SINKRONISASI GOOGLE SHEETS
         // ============================================================
         function getSheetUrl() {
-            return (localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_URL).trim();
+            const saved = (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+            return saved || DEFAULT_SHEET_URL;
         }
 
         function updateCloudUI() {
@@ -575,7 +576,9 @@
             }
             localStorage.setItem(SHEET_URL_KEY, url);
             try {
-                const res = await fetch(url);
+                // Tambah parameter waktu agar browser tidak memakai cache lama
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
                 const data = await res.json();
                 if (data.status === 'ok' && Array.isArray(data.records)) {
                     records = data.records;
@@ -587,6 +590,7 @@
                     if (typeof showToast === 'function') showToast('Format respons Google Sheets tidak valid.');
                 }
             } catch (err) {
+                console.error('Pull error:', err);
                 if (typeof showToast === 'function') showToast('Gagal menarik data dari Google Sheets.');
             }
         }
@@ -608,6 +612,7 @@
                 updateCloudUI();
                 if (!silent && typeof showToast === 'function') showToast('Data berhasil dikirim ke Google Sheets!');
             } catch (err) {
+                console.error('Push error:', err);
                 if (!silent && typeof showToast === 'function') showToast('Gagal mengirim data ke Google Sheets.');
             }
         }

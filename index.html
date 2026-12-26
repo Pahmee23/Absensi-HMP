@@ -509,301 +509,16 @@
                 adminBtnLabel.textContent = 'Mode Admin';
                 btnAdminToggle.classList.add('bg-slate-800', 'hover:bg-slate-900');
                 btnAdminToggle.classList.remove('bg-amber-600', 'hover:bg-amber-700');
-            }
-        }
-
-        function closeAdminModal() {
-            adminModal.classList.add('hidden');
-            adminModal.classList.remove('flex');
-            adminPinInput.value = '';
-            adminError.classList.add('hidden');
-        }
-
-        btnAdminToggle.addEventListener('click', () => {
-            if (isAdmin) {
-                isAdmin = false;
-                updateAdminUI();
-                showToast('Anda keluar dari Mode Admin.');
-            } else {
-                adminModal.classList.remove('hidden');
-                adminModal.classList.add('flex');
-                adminPinInput.focus();
-            }
-        });
-        adminCloseBtn.addEventListener('click', closeAdminModal);
-        adminCancelBtn.addEventListener('click', closeAdminModal);
-        adminModal.addEventListener('click', (e) => {
-            if (e.target === adminModal) closeAdminModal();
-        });
-        adminLoginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (adminPinInput.value === ADMIN_PIN) {
-                isAdmin = true;
-                updateAdminUI();
-                closeAdminModal();
-                showToast('Mode Admin aktif! Tombol download & kelola data dibuka.');
-            } else {
-                adminError.classList.remove('hidden');
-                adminPinInput.select();
-            }
-        });
-
-        // ============================================================
-        // SINKRONISASI GOOGLE SHEETS
-        // ============================================================
-        function getSheetUrl() {
-            const saved = (localStorage.getItem(SHEET_URL_KEY) || '').trim();
-            return saved || DEFAULT_SHEET_URL;
-        }
-
-        function updateCloudUI() {
-            const url = getSheetUrl();
-            if (cloudBtnLabel) {
-                cloudBtnLabel.textContent = url ? 'Sheets Terhubung' : 'Google Sheets';
-            }
-            if (cloudStatusText) {
-                cloudStatusText.textContent = url
-                    ? 'Status: Terhubung. Gunakan tombol Tarik atau Simpan.'
-                    : 'Status: Belum terhubung ke Google Sheets (mode lokal).';
-            }
-        }
-
-        async function pullFromSheets() {
-            const url = (sheetUrlInput ? sheetUrlInput.value.trim() : '') || getSheetUrl();
-            if (!url) {
-                if (typeof showToast === 'function') showToast('Masukkan URL Google Apps Script dulu.');
-                return;
-            }
-            localStorage.setItem(SHEET_URL_KEY, url);
-            try {
-                // Tambah parameter waktu agar browser tidak memakai cache lama
-                const sep = url.includes('?') ? '&' : '?';
-                const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
-                const data = await res.json();
-                if (data.status === 'ok' && Array.isArray(data.records)) {
-                    records = data.records;
-                    if (typeof saveData === 'function') saveData();
-                    if (typeof renderAll === 'function') renderAll();
-                    updateCloudUI();
-                    if (typeof showToast === 'function') showToast(`Berhasil menarik ${records.length} data dari Google Sheets!`);
-                } else {
-                    if (typeof showToast === 'function') showToast('Format respons Google Sheets tidak valid.');
+                // Batalkan mode edit jika admin logout saat sedang mengedit
+                if (typeof editIdInput !== 'undefined' && editIdInput.value) {
+                    resetForm();
                 }
-            } catch (err) {
-                console.error('Pull error:', err);
-                if (typeof showToast === 'function') showToast('Gagal menarik data dari Google Sheets.');
+            }
+            if (typeof renderTable === 'function') {
+                renderTable();
             }
         }
-
-        async function pushToSheets(silent = false) {
-            const url = (sheetUrlInput ? sheetUrlInput.value.trim() : '') || getSheetUrl();
-            if (!url) {
-                if (!silent && typeof showToast === 'function') showToast('Masukkan URL Google Apps Script dulu.');
-                return;
-            }
-            localStorage.setItem(SHEET_URL_KEY, url);
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ records })
-                });
-                updateCloudUI();
-                if (!silent && typeof showToast === 'function') showToast('Data berhasil dikirim ke Google Sheets!');
-            } catch (err) {
-                console.error('Push error:', err);
-                if (!silent && typeof showToast === 'function') showToast('Gagal mengirim data ke Google Sheets.');
-            }
-        }
-
-        if (btnCloudModal) {
-            btnCloudModal.addEventListener('click', () => {
-                sheetUrlInput.value = getSheetUrl();
-                updateCloudUI();
-                cloudModal.classList.remove('hidden');
-                cloudModal.classList.add('flex');
-            });
-        }
-        if (cloudCloseBtn) {
-            cloudCloseBtn.addEventListener('click', () => {
-                cloudModal.classList.add('hidden');
-                cloudModal.classList.remove('flex');
-            });
-        }
-
-        btnPullCloud.addEventListener('click', pullFromSheets);
-        btnPushCloud.addEventListener('click', () => pushToSheets(false));
-
-        // ============================================================
-        // FUNGSI INTI & PERHITUNGAN ABSENSI
-        // ============================================================
-        function getTodayISO() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function formatDuration(minutes) {
-            const m = Math.max(0, Math.round(minutes || 0));
-            const hrs = Math.floor(m / 60);
-            const mins = m % 60;
-            return `${hrs} jam ${mins} menit`;
-        }
-
-        function formatMonthYear(monthKey) {
-            if (!monthKey) return 'Lainnya';
-            const [y, m] = monthKey.split('-').map(Number);
-            const names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            return `${names[(m || 1) - 1]} ${y}`;
-        }
-
-        function calculateAttendance(timeIn, timeOut) {
-            if (!timeIn || !timeOut) return { valid: false, totalMinutes: 0, overtimeMinutes: 0, statuses: [] };
-            const [inH, inM] = timeIn.split(':').map(Number);
-            const [outH, outM] = timeOut.split(':').map(Number);
-            const totalMinutes = (outH * 60 + outM) - (inH * 60 + inM);
-            if (totalMinutes <= 0) return { valid: false, totalMinutes: 0, overtimeMinutes: 0, statuses: [] };
-
-            const statuses = [];
-            let overtimeMinutes = 0;
-
-            if (totalMinutes >= FULL_TIME_DURATION) {
-                statuses.push('F');
-                if (totalMinutes > FULL_TIME_DURATION) {
-                    overtimeMinutes = totalMinutes - FULL_TIME_DURATION;
-                    statuses.push('O');
-                }
-            } else if (totalMinutes >= PART_TIME_DURATION) {
-                statuses.push('P');
-            } else {
-                statuses.push('KURANG');
-            }
-
-            return { valid: true, totalMinutes, overtimeMinutes, statuses };
-        }
-
-        function renderStatusBadges(statuses) {
-            return statuses.map(st => {
-                if (st === 'F') return '<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200">F</span>';
-                if (st === 'P') return '<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300">P</span>';
-                if (st === 'O') return '<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-orange-100 text-orange-700 font-bold text-xs border border-orange-300">O</span>';
-                return '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold text-xs border border-slate-200">Kurang</span>';
-            }).join('');
-        }
-
-        function updateLivePreview() {
-            const calc = calculateAttendance(timeInInput.value, timeOutInput.value);
-            if (!calc.valid) {
-                previewDuration.textContent = '-';
-                previewStatus.innerHTML = '<span class="text-rose-600 font-semibold">Jam keluar harus lebih besar</span>';
-                previewOvertime.textContent = '-';
-                return;
-            }
-            previewDuration.textContent = formatDuration(calc.totalMinutes);
-            previewStatus.innerHTML = renderStatusBadges(calc.statuses);
-            previewOvertime.textContent = calc.overtimeMinutes > 0 ? formatDuration(calc.overtimeMinutes) : '-';
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            if (!toast || !toastMessage) return;
-            toastMessage.textContent = message;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 3000);
-        }
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-            } catch (err) {
-                console.error('Gagal menyimpan ke localStorage:', err);
-            }
-        }
-
-        function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        records = parsed;
-                        return;
-                    }
-                }
-            } catch (err) {
-                console.error('Gagal membaca localStorage:', err);
-            }
-            records = [
-                { id: 'sample-1', name: 'Budi Santoso', date: '2026-12-01', timeIn: '08:00', timeOut: '16:00', note: 'Shift reguler' },
-                { id: 'sample-2', name: 'Siti Rahma', date: '2026-12-02', timeIn: '08:00', timeOut: '14:00', note: 'Part time pagi' },
-                { id: 'sample-3', name: 'Andi Wijaya', date: '2026-12-03', timeIn: '09:00', timeOut: '18:30', note: 'Lembur deadline' }
-            ];
-            saveData();
-        }
-
-        function updateMonthOptions() {
-            const current = filterMonth.value;
-            const months = Array.from(new Set(records.map(r => (r.date || '').slice(0, 7)).filter(Boolean))).sort((a, b) => b.localeCompare(a));
-            filterMonth.innerHTML = '<option value="ALL">Semua Bulan</option>' +
-                months.map(m => `<option value="${m}">${formatMonthYear(m)}</option>`).join('');
-            if (current === 'ALL' || months.includes(current)) {
-                filterMonth.value = current;
-            }
-        }
-
-        function getFilteredRecords() {
-            const q = searchInput.value.trim().toLowerCase();
-            const m = filterMonth.value;
-            const d = filterDate.value;
-            const s = filterStatus.value;
-
-            const hasFilter = Boolean(q || m !== 'ALL' || d || s !== 'ALL');
-            activeFilterBar.classList.toggle('hidden', !hasFilter);
-
-            return records.filter(r => {
-                if (q && !String(r.name || '').toLowerCase().includes(q)) return false;
-                if (m !== 'ALL' && !(r.date || '').startsWith(m)) return false;
-                if (d && r.date !== d) return false;
-                if (s !== 'ALL') {
-                    const calc = calculateAttendance(r.timeIn, r.timeOut);
-                    if (!calc.statuses.includes(s)) return false;
-                }
-                return true;
-            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        }
-
-        function renderSummary() {
-            let fullCount = 0;
-            let partCount = 0;
-            let otCount = 0;
-            let otTotalMin = 0;
-
-            records.forEach(r => {
-                const calc = calculateAttendance(r.timeIn, r.timeOut);
-                if (calc.statuses.includes('F')) fullCount++;
-                if (calc.statuses.includes('P')) partCount++;
-                if (calc.statuses.includes('O')) {
-                    otCount++;
-                    otTotalMin += calc.overtimeMinutes;
-                }
-            });
-
-            statTotal.textContent = records.length;
-            statFullTime.textContent = fullCount;
-            statPartTime.textContent = partCount;
-            statOvertimeCount.textContent = otCount;
-            statOvertimeDuration.textContent = `Total: ${formatDuration(otTotalMin)}`;
-        }
-
+// ... existing code ... -->
         function renderTable() {
             const filtered = getFilteredRecords();
             resultCount.textContent = `Menampilkan ${filtered.length} data`;
@@ -818,6 +533,10 @@
             tableBody.innerHTML = filtered.map(r => {
                 const calc = calculateAttendance(r.timeIn, r.timeOut);
                 const noteHtml = r.note ? `<div class="text-xs text-slate-400 mt-0.5">${r.note}</div>` : '';
+                const actionHtml = isAdmin
+                    ? `<button type="button" onclick="editRecord('${r.id}')" class="text-xs font-medium text-blue-600 hover:underline mr-2 cursor-pointer">Edit</button>
+                       <button type="button" onclick="deleteRecord('${r.id}')" class="text-xs font-medium text-rose-600 hover:underline cursor-pointer">Hapus</button>`
+                    : `<span class="text-xs text-slate-400">Hanya Admin</span>`;
                 return `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.date || '-'}</td>
@@ -830,143 +549,27 @@
                         </td>
                         <td class="px-4 py-3 text-center font-semibold text-orange-600 whitespace-nowrap">${calc.overtimeMinutes > 0 ? formatDuration(calc.overtimeMinutes) : '-'}</td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
-                            <button type="button" onclick="editRecord('${r.id}')" class="text-xs font-medium text-blue-600 hover:underline mr-2 cursor-pointer">Edit</button>
-                            <button type="button" onclick="deleteRecord('${r.id}')" class="text-xs font-medium text-rose-600 hover:underline cursor-pointer">Hapus</button>
+                            ${actionHtml}
                         </td>
                     </tr>
                 `;
             }).join('');
         }
-
-        function renderAll() {
-            updateMonthOptions();
-            renderSummary();
-            renderTable();
-            updateLivePreview();
-        }
-
-        function resetForm() {
-            editIdInput.value = '';
-            form.reset();
-            dateInput.value = getTodayISO();
-            timeInInput.value = '08:00';
-            timeOutInput.value = '16:00';
-            formTitle.textContent = 'Tambah Data Absensi';
-            editModeBadge.classList.add('hidden');
-            btnSubmitText.textContent = 'Simpan Data';
-            btnCancelEdit.classList.add('hidden');
-            formError.classList.add('hidden');
-            updateLivePreview();
-        }
-
+// ... existing code ... -->
         window.editRecord = function(id) {
+            if (!isAdmin) {
+                showToast('Hanya Admin yang dapat mengedit data.');
+                return;
+            }
             const target = records.find(r => r.id === id);
             if (!target) return;
             editIdInput.value = target.id;
-            employeeNameInput.value = target.name || '';
-            dateInput.value = target.date || getTodayISO();
-            timeInInput.value = target.timeIn || '08:00';
-            timeOutInput.value = target.timeOut || '16:00';
-            noteInput.value = target.note || '';
-            formTitle.textContent = 'Edit Data Absensi';
-            editModeBadge.classList.remove('hidden');
-            btnSubmitText.textContent = 'Perbarui Data';
-            btnCancelEdit.classList.remove('hidden');
-            updateLivePreview();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
+// ... existing code ... -->
         window.deleteRecord = function(id) {
-            pendingConfirmAction = () => {
-                records = records.filter(r => r.id !== id);
-                saveData();
-                renderAll();
-                if (getSheetUrl()) pushToSheets(true);
-                showToast('Data absensi berhasil dihapus.');
-            };
-            modalTitle.textContent = 'Konfirmasi Hapus';
-            modalMessage.textContent = 'Apakah Anda yakin ingin menghapus data absensi ini?';
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        };
-
-        btnCancelEdit.addEventListener('click', resetForm);
-
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const calc = calculateAttendance(timeInInput.value, timeOutInput.value);
-            if (!calc.valid) {
-                formError.textContent = 'Jam keluar harus lebih besar dari jam masuk.';
-                formError.classList.remove('hidden');
+            if (!isAdmin) {
+                showToast('Hanya Admin yang dapat menghapus data.');
                 return;
             }
-            formError.classList.add('hidden');
-
-            const payload = {
-                id: editIdInput.value || ('abs-' + Date.now()),
-                name: employeeNameInput.value.trim(),
-                date: dateInput.value,
-                timeIn: timeInInput.value,
-                timeOut: timeOutInput.value,
-                note: noteInput.value.trim()
-            };
-
-            if (editIdInput.value) {
-                records = records.map(r => r.id === editIdInput.value ? payload : r);
-                showToast('Data absensi berhasil diperbarui!');
-            } else {
-                records.push(payload);
-                showToast('Data absensi berhasil ditambahkan!');
-            }
-
-            saveData();
-            renderAll();
-            resetForm();
-            if (getSheetUrl()) pushToSheets(true);
-        });
-
-        modalCancelBtn.addEventListener('click', () => {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            pendingConfirmAction = null;
-        });
-
-        modalConfirmBtn.addEventListener('click', () => {
-            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            pendingConfirmAction = null;
-        });
-
-        // ============================================================
-        // EVENT LISTENER & INISIALISASI
-        // ============================================================
-        [timeInInput, timeOutInput].forEach(el => {
-            el.addEventListener('input', updateLivePreview);
-            el.addEventListener('change', updateLivePreview);
-        });
-        [searchInput, filterMonth, filterDate, filterStatus].forEach(el => {
-            el.addEventListener('input', renderTable);
-            el.addEventListener('change', renderTable);
-        });
-
-        btnClearFilters.addEventListener('click', () => {
-            searchInput.value = '';
-            filterMonth.value = 'ALL';
-            filterDate.value = '';
-            filterStatus.value = 'ALL';
-            renderTable();
-        });
-
-        // Inisialisasi awal saat halaman dimuat
-        dateInput.value = getTodayISO();
-        loadData();
-        renderAll();
-        updateCloudUI();
-        updateAdminUI();
-        if (getSheetUrl()) {
-            pullFromSheets();
-        }
-    </script>
-</body>
-</html>
+            pendingConfirmAction = () => {
+                records = records.filter(r => r.id !== id);
+// ... existing code ... -->
